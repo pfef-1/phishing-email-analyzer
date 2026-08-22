@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gone Phishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
 <style>
   :root {
     --deep: #01243f;
@@ -60,7 +63,9 @@
     margin-bottom: 36px;
   }
   header h1 {
-    font-size: 2.4rem;
+    font-family: "Pacifico", cursive;
+    font-weight: 400;
+    font-size: 3.2rem;
     margin: 0 0 8px;
     text-shadow: 0 2px 12px rgba(0,0,0,0.35);
   }
@@ -267,10 +272,10 @@
     if (label === 'SUSPICIOUS') return 'suspicious';
     return 'benign';
   }
-  function verdictIcon(label) {
-    if (label === 'LIKELY PHISHING') return '🎣';
-    if (label === 'SUSPICIOUS') return '🐡';
-    return '🐬';
+  // Same fish icon throughout -- its size communicates risk, from a minnow
+  // at 0 up to a monster catch at 100.
+  function fishIconSizeRem(score) {
+    return 1.6 + (score / 100) * 4.4;
   }
 
   function escapeHtml(str) {
@@ -318,11 +323,11 @@
 
   function render(data) {
     const vClass = verdictClass(data.label);
-    const vIcon = verdictIcon(data.label);
+    const iconSize = fishIconSizeRem(data.score);
 
     let html = `
       <div class="verdict ${vClass}">
-        <div class="catch-icon">${vIcon}</div>
+        <div class="catch-icon" style="font-size: ${iconSize}rem">🐟</div>
         <div class="label">${escapeHtml(data.label)}</div>
         <div class="score">Risk score: ${data.score}/100</div>
       </div>

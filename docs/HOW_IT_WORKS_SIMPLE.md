@@ -60,7 +60,7 @@ tool catches it anyway, even though the words aren't spelled the same.
 - **In a terminal:** type one line, get a report back in a few seconds.
 - **On a website we built:** paste an email into a text box shaped like a fishing
   hole, click "Cast the line," and watch a fish grow bigger the more dangerous the
-  email is. 🐟 → 🦈
+  email is.
 
 ## Why this is a good thing to show in an interview
 

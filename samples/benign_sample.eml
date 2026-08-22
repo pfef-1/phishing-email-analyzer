@@ -1,0 +1,33 @@
+Subject: [phishing-email-analyzer] New issue opened
+From: "GitHub" <notifications@github.com>
+To: pfefferlet@gmail.com
+Authentication-Results: mx.google.com; spf=pass smtp.mailfrom=github.com;
+ dkim=pass header.d=github.com; dmarc=pass
+Received:
+ from mail-relay1.github.com by mx.google.com; Sat, 22 Aug 2026 18:00:00 -0400
+Received: from internal-mta.github.com by mail-relay1.github.com; Sat, 22 Aug
+ 2026 17:59:50 -0400
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============0655019312338418952=="
+
+--===============0655019312338418952==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+A new issue was opened in phishing-email-analyzer.
+View it here: https://github.com/pfef-1/phishing-email-analyzer/issues/1
+
+--===============0655019312338418952==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+        <html><body>
+        <p>A new issue was opened in <b>phishing-email-analyzer</b>.</p>
+        <p><a href=3D"https://github.com/pfef-1/phishing-email-analyzer/issue=
+s/1">github.com/pfef-1/phishing-email-analyzer/issues/1</a></p>
+        </body></html>
+       =20
+
+--===============0655019312338418952==--

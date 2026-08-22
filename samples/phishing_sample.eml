@@ -1,0 +1,48 @@
+Subject: Urgent: Your account has been limited
+From: "PayPal Support" <alerts@paypa1-secure.com>
+Reply-To: recovery-team@mail-secure.ru
+To: victim@example.com
+Authentication-Results: mx.example.com; spf=fail
+ smtp.mailfrom=paypa1-secure.com; dkim=none; dmarc=fail
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============0979710940026715490=="
+
+--===============0979710940026715490==
+Content-Type: multipart/alternative;
+ boundary="===============3268197054163201070=="
+
+--===============3268197054163201070==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+We noticed unusual activity on your account.
+Please verify your information immediately to avoid suspension.
+https://www.paypal.com/verify
+
+--===============3268197054163201070==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+        <html><body>
+        <p>We noticed unusual activity on your account.</p>
+        <p>Please verify your information immediately to avoid suspension:</p>
+        <p><a href=3D"http://203.0.113.5/verify-account">https://www.paypal.c=
+om/verify</a></p>
+        <p>Or download and review your account statement:</p>
+        <p><a href=3D"http://bit.ly/3fakeLink">Account Statement</a></p>
+        </body></html>
+       =20
+
+--===============3268197054163201070==--
+
+--===============0979710940026715490==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+MIME-Version: 1.0
+
+TVotdGhpcy1pcy1ub3QtYS1yZWFsLWV4ZWN1dGFibGUtanVzdC10ZXN0LWJ5dGVzLWZvci1hLWN2
+LXByb2plY3Q=
+
+--===============0979710940026715490==--

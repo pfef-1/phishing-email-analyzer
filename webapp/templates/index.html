@@ -33,20 +33,6 @@
     position: relative;
   }
 
-  /* rising bubbles */
-  .bubble {
-    position: fixed;
-    bottom: -50px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.12);
-    animation: rise linear infinite;
-    pointer-events: none;
-  }
-  @keyframes rise {
-    from { transform: translateY(0) translateX(0); opacity: 0.6; }
-    to   { transform: translateY(-110vh) translateX(20px); opacity: 0; }
-  }
-
   main {
     position: relative;
     z-index: 2;
@@ -269,20 +255,6 @@
 </div>
 
 <script>
-  // background bubbles
-  const body = document.body;
-  for (let i = 0; i < 18; i++) {
-    const b = document.createElement('div');
-    b.className = 'bubble';
-    const size = 4 + Math.random() * 14;
-    b.style.width = size + 'px';
-    b.style.height = size + 'px';
-    b.style.left = Math.random() * 100 + 'vw';
-    b.style.animationDuration = (8 + Math.random() * 10) + 's';
-    b.style.animationDelay = (Math.random() * 10) + 's';
-    body.appendChild(b);
-  }
-
   const textarea = document.getElementById('raw');
   const button = document.getElementById('analyze');
   const errorBox = document.getElementById('error');

@@ -112,6 +112,12 @@
     font-size: 0.8rem;
     color: rgba(238,246,249,0.6);
   }
+  .example-link {
+    color: var(--light);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .example-link:hover { color: var(--foam); }
 
   .domain-age-toggle {
     display: flex;
@@ -248,7 +254,7 @@
   <div class="bar">
     <textarea id="raw" placeholder="Paste the full raw email source here (in Gmail: ⋮ menu → Show original → copy the whole thing)..."></textarea>
     <div class="bar-footer">
-      <span class="hint">Nothing is stored — analysis happens in memory and is discarded after.</span>
+      <span class="hint">Nothing is stored — analysis happens in memory and is discarded after.<br>No example handy? <a href="#" id="loadPhishing" class="example-link">Try a phishing example</a> · <a href="#" id="loadBenign" class="example-link">Try a benign example</a></span>
       <button id="analyze">Cast the line 🪝</button>
     </div>
     <label class="domain-age-toggle">
@@ -380,6 +386,55 @@
   }
 
   button.addEventListener('click', analyze);
+
+  const EXAMPLE_PHISHING = `Subject: Urgent: Your account has been limited
+From: "PayPal Support" <alerts@paypa1-secure.com>
+Reply-To: recovery-team@mail-secure.ru
+To: victim@example.com
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=paypa1-secure.com; dkim=none; dmarc=fail
+Content-Type: multipart/alternative; boundary="boundary1"
+
+--boundary1
+Content-Type: text/plain; charset="utf-8"
+
+We noticed unusual activity on your account.
+Please verify your information immediately to avoid suspension.
+https://www.paypal.com/verify
+
+--boundary1
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>We noticed unusual activity on your account.</p>
+<p><a href="http://203.0.113.5/verify-account">https://www.paypal.com/verify</a></p>
+<p><a href="http://bit.ly/3fakeLink">Account Statement</a></p>
+</body></html>
+
+--boundary1--
+`;
+
+  const EXAMPLE_BENIGN = `Subject: New issue opened
+From: "GitHub" <notifications@github.com>
+To: you@example.com
+Authentication-Results: mx.google.com; spf=pass smtp.mailfrom=github.com; dkim=pass header.d=github.com; dmarc=pass
+Received: from mail-relay1.github.com by mx.google.com; Sat, 22 Aug 2026 18:00:00 -0400
+Received: from internal-mta.github.com by mail-relay1.github.com; Sat, 22 Aug 2026 17:59:50 -0400
+Content-Type: text/plain; charset="utf-8"
+
+A new issue was opened in your repository.
+https://github.com/example/example-repo/issues/1
+`;
+
+  document.getElementById('loadPhishing').addEventListener('click', (e) => {
+    e.preventDefault();
+    textarea.value = EXAMPLE_PHISHING;
+    analyze();
+  });
+  document.getElementById('loadBenign').addEventListener('click', (e) => {
+    e.preventDefault();
+    textarea.value = EXAMPLE_BENIGN;
+    analyze();
+  });
 </script>
 
 </body>

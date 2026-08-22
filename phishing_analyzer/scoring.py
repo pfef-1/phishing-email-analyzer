@@ -3,11 +3,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .checks import attachments, headers, urls
+from .checks import attachments, domain_age, headers, urls
 from .findings import SEVERITY_WEIGHT, Finding
 from .parser import ParsedEmail
 
+# Offline checks only -- fast, deterministic, safe to run in tests and CI.
 ALL_CHECKS = [*headers.CHECKS, *urls.CHECKS, *attachments.CHECKS]
+
+# Domain-age lookups hit a live RDAP service, so they're opt-in (see
+# analyze(..., include_domain_age=True)) rather than run by default.
+DOMAIN_AGE_CHECKS = domain_age.CHECKS
 
 MAX_SCORE = 100
 
@@ -27,9 +32,11 @@ def _label_for(score: int) -> str:
     return "LIKELY BENIGN"
 
 
-def analyze(email: ParsedEmail) -> Verdict:
+def analyze(email: ParsedEmail, *, include_domain_age: bool = False) -> Verdict:
+    checks = ALL_CHECKS + DOMAIN_AGE_CHECKS if include_domain_age else ALL_CHECKS
+
     findings: list[Finding] = []
-    for check in ALL_CHECKS:
+    for check in checks:
         findings.extend(check(email))
 
     raw_score = sum(SEVERITY_WEIGHT[f.severity] for f in findings)

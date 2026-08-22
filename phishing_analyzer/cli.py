@@ -15,10 +15,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("eml_file", help="Path to the .eml file to analyze")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON instead of a report")
+    parser.add_argument(
+        "--check-domain-age",
+        action="store_true",
+        help="Also look up domain registration dates via RDAP (requires internet, adds a few seconds)",
+    )
     args = parser.parse_args(argv)
 
     email = parse_eml(args.eml_file)
-    verdict = analyze(email)
+    verdict = analyze(email, include_domain_age=args.check_domain_age)
 
     if args.json:
         print(to_json(email, verdict))

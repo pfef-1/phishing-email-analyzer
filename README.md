@@ -48,6 +48,11 @@ explains *why* it flagged what it flagged.
 - Macro-capable or archive types (`.docm`, `.zip`, ...)
 - Double extensions used to disguise the real file type (`invoice.pdf.exe`)
 
+**Domain age** *(opt-in — see below)*
+- How recently the sender's domain (and any linked domains) were registered.
+  Legitimate businesses have usually owned their domain for years; phishing
+  infrastructure is often registered days before it's used.
+
 Each finding carries a severity (`INFO` → `CRITICAL`), and the tool sums them into a
 0–100 risk score with a verdict: `LIKELY BENIGN`, `SUSPICIOUS`, or `LIKELY PHISHING`.
 
@@ -70,6 +75,24 @@ the body. My first version only scanned body URLs, so it missed the sender's own
 spoofed domain — arguably the most important place to catch it. The check now also
 scans the sending headers, not just links in the body — see the commit history for how
 that was found and fixed by writing a failing test first.
+
+## Domain age: the strongest signal that's not free to compute
+
+The header/URL/attachment checks are all offline and instant. Domain age is different
+-- it requires a live lookup, so it's opt-in (`--check-domain-age` on the CLI, or a
+checkbox in the web UI) rather than run by default.
+
+It works via [RDAP](https://en.wikipedia.org/wiki/Registration_Data_Access_Protocol)
+(the modern, JSON-over-HTTPS replacement for the old WHOIS protocol) rather than
+shelling out to a `whois` binary. The first version queried a public RDAP mirror
+(`rdap.org`) directly and it worked in manual testing but silently returned nothing in
+practice -- it turned out to be sitting behind Cloudflare bot-protection that 403'd
+plain script requests. The fix was to query
+[IANA's official RDAP bootstrap registry](https://data.iana.org/rdap/dns.json) to find
+each domain's *actual* authoritative RDAP server (e.g. `rdap.publicinterestregistry.org`
+for `.org`) and query that directly -- the standards-compliant way RDAP is meant to be
+used, and something you'd only catch by actually testing against real domains instead
+of trusting that a single third-party endpoint would keep working.
 
 ## Web UI
 
@@ -104,8 +127,10 @@ pip install pytest
 python -m pytest -v
 ```
 
-22 tests cover each check module individually, plus the aggregate scoring logic, using
-the two sample emails as fixtures.
+29 tests cover each check module individually, plus the aggregate scoring logic, using
+the two sample emails as fixtures. The domain-age tests inject a fake lookup function
+instead of hitting the real network, so the suite stays fast (~0.2s) and doesn't need
+internet access to run.
 
 ## Project structure
 
@@ -117,6 +142,7 @@ phishing_analyzer/
     headers.py         # SPF/DKIM/DMARC, Reply-To mismatch, display-name spoofing, Received chain
     urls.py             # shorteners, IP-literal links, anchor-text mismatch, lookalike domains
     attachments.py      # dangerous/double extensions
+    domain_age.py        # RDAP-based domain registration age (opt-in, needs internet)
     utils.py             # Levenshtein distance implementation
   scoring.py           # runs every check, aggregates into a 0-100 score + verdict
   report.py             # renders the terminal report / JSON output
@@ -125,6 +151,7 @@ phishing_analyzer/
 
 ## Possible extensions
 
+- Validate against a real public phishing corpus (e.g. Jose Nazario's phishing dataset)
+  to report actual precision/recall instead of just passing on hand-built samples
 - VirusTotal lookups for URLs and attachment hashes (needs an API key)
-- A small web UI to drag-and-drop an `.eml` file instead of using the CLI
 - Homoglyph (Unicode lookalike character) detection, e.g. Cyrillic `а` vs Latin `a`

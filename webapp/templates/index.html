@@ -113,6 +113,18 @@
     color: rgba(238,246,249,0.6);
   }
 
+  .domain-age-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .domain-age-toggle input { margin-top: 3px; cursor: pointer; }
+
   button#analyze {
     background: linear-gradient(180deg, #ffd166, #ffb703);
     color: #3a2600;
@@ -239,6 +251,10 @@
       <span class="hint">Nothing is stored — analysis happens in memory and is discarded after.</span>
       <button id="analyze">Cast the line 🪝</button>
     </div>
+    <label class="domain-age-toggle">
+      <input type="checkbox" id="checkDomainAge">
+      Also check domain registration age <span class="hint">(looks up when each domain was registered — newly-registered domains are a strong phishing signal; needs internet, adds a few seconds)</span>
+    </label>
     <div id="error"></div>
   </div>
 
@@ -264,6 +280,7 @@
   const button = document.getElementById('analyze');
   const errorBox = document.getElementById('error');
   const results = document.getElementById('results');
+  const checkDomainAge = document.getElementById('checkDomainAge');
 
   const SEVERITY_ICON = { CRITICAL: '🚨', HIGH: '⚠️', MEDIUM: '🟡', LOW: '🔵', INFO: 'ℹ️' };
 
@@ -294,13 +311,13 @@
     }
 
     button.disabled = true;
-    button.textContent = 'Reeling it in...';
+    button.textContent = checkDomainAge.checked ? 'Checking the depths...' : 'Reeling it in...';
 
     try {
       const resp = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ raw }),
+        body: JSON.stringify({ raw, check_domain_age: checkDomainAge.checked }),
       });
       const data = await resp.json();
 

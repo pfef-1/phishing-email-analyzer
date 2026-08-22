@@ -36,7 +36,7 @@ def api_analyze():
     except Exception:
         return jsonify({"error": "Couldn't parse that as an email. Paste the full raw source (headers included)."}), 400
 
-    verdict = analyze(email)
+    verdict = analyze(email, include_domain_age=bool(payload.get("check_domain_age")))
 
     return jsonify(
         {

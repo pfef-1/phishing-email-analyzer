@@ -435,6 +435,17 @@ https://github.com/example/example-repo/issues/1
     textarea.value = EXAMPLE_BENIGN;
     analyze();
   });
+
+  // Shareable demo links, e.g. /?demo=phishing -- also used to generate the
+  // screenshots in docs/screenshots for the README.
+  const demoParam = new URLSearchParams(location.search).get('demo');
+  if (demoParam === 'phishing') {
+    textarea.value = EXAMPLE_PHISHING;
+    analyze();
+  } else if (demoParam === 'benign') {
+    textarea.value = EXAMPLE_BENIGN;
+    analyze();
+  }
 </script>
 
 </body>

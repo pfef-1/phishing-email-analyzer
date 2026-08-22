@@ -1,7 +1,15 @@
 # Phishing Email Analyzer
 
-A command-line tool that inspects a raw `.eml` file and scores it for phishing indicators —
-the same kind of triage a SOC analyst does manually when a user reports a suspicious email.
+A tool (CLI + web UI) that inspects a raw `.eml` file and scores it for phishing
+indicators — the same kind of triage a SOC analyst does manually when a user reports
+a suspicious email.
+
+<p align="center">
+  <img src="docs/screenshots/webapp-empty.png" width="420" alt="Gone Phishing web UI, empty state">
+  <img src="docs/screenshots/webapp-phishing-result.png" width="420" alt="Gone Phishing web UI showing a LIKELY PHISHING verdict with 10 findings">
+</p>
+
+The same engine also runs from the terminal:
 
 ```
 $ python -m phishing_analyzer samples/phishing_sample.eml
@@ -10,7 +18,7 @@ $ python -m phishing_analyzer samples/phishing_sample.eml
 │ Subject: Urgent: Your account has been limited                               │
 │ From: PayPal Support <alerts@paypa1-secure.com>                              │
 │ Reply-To: recovery-team@mail-secure.ru                                       │
-╰──────────────────────────────────────────────────────────────────────────────╯
+╰────────────────────────────────────────────────────────────────────────────────╯
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ Risk score: 100/100  —  LIKELY PHISHING                                      │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -104,7 +112,14 @@ python webapp/app.py
 ```
 
 Then open `http://localhost:5050`, paste an email's raw source, and it returns the
-same score/verdict/findings the CLI produces, rendered as a report.
+same score/verdict/findings the CLI produces, rendered as a report. No sample email
+handy? Use the "Try a phishing example" / "Try a benign example" links to see it in
+action immediately (or visit `/?demo=phishing` / `/?demo=benign` directly).
+
+<p align="center">
+  <img src="docs/screenshots/webapp-benign-result.png" width="420" alt="Gone Phishing web UI showing a LIKELY BENIGN verdict">
+</p>
+
 Background photo by [Cristian Palmer](https://unsplash.com/@cristianpalmer) on Unsplash.
 
 ## Usage

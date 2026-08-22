@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gone Phishing</title>
+<style>
+  :root {
+    --deep: #01243f;
+    --mid: #01497c;
+    --bright: #2c7da0;
+    --light: #89c2d9;
+    --foam: #eef6f9;
+    --danger: #ff5252;
+    --danger-dark: #b71c1c;
+    --warn: #ffb703;
+    --warn-dark: #a86600;
+    --safe: #4ade80;
+    --safe-dark: #166534;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      linear-gradient(180deg, rgba(1,36,63,0.88) 0%, rgba(1,73,124,0.82) 45%, rgba(44,125,160,0.75) 100%),
+      url("{{ url_for('static', filename='images/underwater-hero.jpg') }}") center 30% / cover no-repeat fixed;
+    color: var(--foam);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* rising bubbles */
+  .bubble {
+    position: fixed;
+    bottom: -50px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    animation: rise linear infinite;
+    pointer-events: none;
+  }
+  @keyframes rise {
+    from { transform: translateY(0) translateX(0); opacity: 0.6; }
+    to   { transform: translateY(-110vh) translateX(20px); opacity: 0; }
+  }
+
+  main {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 20px 120px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-size: 2.4rem;
+    margin: 0 0 8px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.35);
+  }
+  header p {
+    color: var(--light);
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .bar {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(6px);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(1, 36, 63, 0.55);
+    color: var(--foam);
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  textarea::placeholder { color: rgba(238,246,249,0.45); }
+  textarea:focus { outline: 2px solid var(--light); }
+
+  .bar-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    gap: 12px;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: rgba(238,246,249,0.6);
+  }
+
+  button#analyze {
+    background: linear-gradient(180deg, #ffd166, #ffb703);
+    color: #3a2600;
+    border: none;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 12px 26px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255,183,3,0.35);
+    transition: transform 0.15s ease;
+    white-space: nowrap;
+  }
+  button#analyze:hover { transform: translateY(-1px); }
+  button#analyze:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+  #error {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255,82,82,0.15);
+    border: 1px solid rgba(255,82,82,0.4);
+    color: #ffd7d7;
+    font-size: 0.9rem;
+  }
+
+  #results { margin-top: 32px; display: none; }
+
+  .verdict {
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .verdict.phishing { background: linear-gradient(135deg, var(--danger), var(--danger-dark)); }
+  .verdict.suspicious { background: linear-gradient(135deg, var(--warn), var(--warn-dark)); color: #241800; }
+  .verdict.benign { background: linear-gradient(135deg, var(--safe), var(--safe-dark)); }
+
+  .verdict .catch-icon { font-size: 2.2rem; }
+  .verdict .label { font-size: 1.4rem; font-weight: 800; margin: 4px 0; }
+  .verdict .score { font-size: 0.95rem; opacity: 0.9; }
+
+  .summary {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .summary b { color: var(--light); }
+
+  .findings { display: flex; flex-direction: column; gap: 10px; }
+
+  .finding {
+    display: flex;
+    gap: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-left-width: 4px;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .finding .sev-badge {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    height: fit-content;
+    text-transform: uppercase;
+  }
+  .finding .msg { font-size: 0.9rem; }
+  .finding .detail {
+    font-size: 0.78rem;
+    color: rgba(238,246,249,0.65);
+    margin-top: 4px;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .finding.CRITICAL { border-left-color: #ff1744; }
+  .finding.HIGH { border-left-color: #ff5252; }
+  .finding.MEDIUM { border-left-color: #ffb703; }
+  .finding.LOW { border-left-color: #4dd0e1; }
+
+  .sev-badge.CRITICAL { background: #ff1744; color: white; }
+  .sev-badge.HIGH { background: #ff5252; color: white; }
+  .sev-badge.MEDIUM { background: #ffb703; color: #241800; }
+  .sev-badge.LOW { background: #4dd0e1; color: #012a4a; }
+
+  .no-findings {
+    text-align: center;
+    padding: 20px;
+    color: var(--light);
+    font-size: 0.95rem;
+  }
+
+  .waves {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 140px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .waves svg { width: 100%; height: 100%; }
+  .wave-back { animation: drift 14s linear infinite; opacity: 0.5; }
+  .wave-front { animation: drift 9s linear infinite reverse; }
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-400px); }
+  }
+
+  footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    font-size: 0.78rem;
+    color: rgba(238,246,249,0.5);
+    padding: 0 20px 24px;
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <h1>🎣 Gone Phishing?</h1>
+    <p>Paste an email's raw source below and see what's hiding beneath the surface.</p>
+  </header>
+
+  <div class="bar">
+    <textarea id="raw" placeholder="Paste the full raw email source here (in Gmail: ⋮ menu → Show original → copy the whole thing)..."></textarea>
+    <div class="bar-footer">
+      <span class="hint">Nothing is stored — analysis happens in memory and is discarded after.</span>
+      <button id="analyze">Cast the line 🪝</button>
+    </div>
+    <div id="error"></div>
+  </div>
+
+  <div id="results"></div>
+</main>
+
+<footer>Built as a phishing-triage portfolio project · <a href="https://github.com" style="color:inherit">source on GitHub</a></footer>
+
+<div class="waves">
+  <svg viewBox="0 0 400 60" preserveAspectRatio="none" class="wave-back">
+    <path d="M0,30 C50,10 100,50 150,30 C200,10 250,50 300,30 C350,10 400,50 400,30 L400,60 L0,60 Z" fill="rgba(255,255,255,0.10)"></path>
+    <path d="M0,30 C50,10 100,50 150,30 C200,10 250,50 300,30 C350,10 400,50 400,30 L400,60 L0,60 Z" fill="rgba(255,255,255,0.10)" transform="translate(400,0)"></path>
+  </svg>
+  <svg viewBox="0 0 400 60" preserveAspectRatio="none" class="wave-front">
+    <path d="M0,35 C50,15 100,55 150,35 C200,15 250,55 300,35 C350,15 400,55 400,35 L400,60 L0,60 Z" fill="rgba(1,36,63,0.65)"></path>
+    <path d="M0,35 C50,15 100,55 150,35 C200,15 250,55 300,35 C350,15 400,55 400,35 L400,60 L0,60 Z" fill="rgba(1,36,63,0.65)" transform="translate(400,0)"></path>
+  </svg>
+</div>
+
+<script>
+  // background bubbles
+  const body = document.body;
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 4 + Math.random() * 14;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.animationDuration = (8 + Math.random() * 10) + 's';
+    b.style.animationDelay = (Math.random() * 10) + 's';
+    body.appendChild(b);
+  }
+
+  const textarea = document.getElementById('raw');
+  const button = document.getElementById('analyze');
+  const errorBox = document.getElementById('error');
+  const results = document.getElementById('results');
+
+  const SEVERITY_ICON = { CRITICAL: '🚨', HIGH: '⚠️', MEDIUM: '🟡', LOW: '🔵', INFO: 'ℹ️' };
+
+  function verdictClass(label) {
+    if (label === 'LIKELY PHISHING') return 'phishing';
+    if (label === 'SUSPICIOUS') return 'suspicious';
+    return 'benign';
+  }
+  function verdictIcon(label) {
+    if (label === 'LIKELY PHISHING') return '🎣';
+    if (label === 'SUSPICIOUS') return '🐡';
+    return '🐬';
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  async function analyze() {
+    const raw = textarea.value.trim();
+    errorBox.style.display = 'none';
+    if (!raw) {
+      errorBox.textContent = 'Paste an email first.';
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Reeling it in...';
+
+    try {
+      const resp = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw }),
+      });
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        errorBox.textContent = data.error || 'Something went wrong.';
+        errorBox.style.display = 'block';
+        results.style.display = 'none';
+        return;
+      }
+
+      render(data);
+    } catch (e) {
+      errorBox.textContent = 'Could not reach the analyzer.';
+      errorBox.style.display = 'block';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Cast the line 🪝';
+    }
+  }
+
+  function render(data) {
+    const vClass = verdictClass(data.label);
+    const vIcon = verdictIcon(data.label);
+
+    let html = `
+      <div class="verdict ${vClass}">
+        <div class="catch-icon">${vIcon}</div>
+        <div class="label">${escapeHtml(data.label)}</div>
+        <div class="score">Risk score: ${data.score}/100</div>
+      </div>
+      <div class="summary">
+        <div><b>Subject:</b> ${escapeHtml(data.subject || '(none)')}</div>
+        <div><b>From:</b> ${escapeHtml(data.from_display || '')} &lt;${escapeHtml(data.from || 'unknown')}&gt;</div>
+        <div><b>Reply-To:</b> ${escapeHtml(data.reply_to || '(none)')}</div>
+        <div><b>Links found:</b> ${data.url_count} &nbsp; <b>Attachments:</b> ${data.attachment_count}</div>
+      </div>
+    `;
+
+    if (data.findings.length === 0) {
+      html += `<div class="no-findings">🐬 No indicators triggered — nothing to see here.</div>`;
+    } else {
+      html += '<div class="findings">';
+      for (const f of data.findings) {
+        html += `
+          <div class="finding ${f.severity}">
+            <div class="sev-badge ${f.severity}">${SEVERITY_ICON[f.severity] || ''} ${f.severity}</div>
+            <div>
+              <div class="msg">${escapeHtml(f.message)}</div>
+              ${f.detail ? `<div class="detail">${escapeHtml(f.detail)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+      html += '</div>';
+    }
+
+    results.innerHTML = html;
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  button.addEventListener('click', analyze);
+</script>
+
+</body>
+</html>

@@ -71,6 +71,19 @@ spoofed domain — arguably the most important place to catch it. The check now 
 scans the sending headers, not just links in the body — see the commit history for how
 that was found and fixed by writing a failing test first.
 
+## Web UI
+
+A small Flask front-end (`webapp/`) wraps the same analysis engine behind a paste-in
+textarea instead of the CLI:
+
+```bash
+python webapp/app.py
+```
+
+Then open `http://localhost:5050`, paste an email's raw source, and it returns the
+same score/verdict/findings the CLI produces, rendered as a report.
+Background photo by [Cristian Palmer](https://unsplash.com/@cristianpalmer) on Unsplash.
+
 ## Usage
 
 ```bash

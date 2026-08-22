@@ -81,8 +81,15 @@ def _extract_attachments(msg: EmailMessage) -> list[Attachment]:
 
 def parse_eml(path: str) -> ParsedEmail:
     with open(path, "rb") as f:
-        msg = BytesParser(policy=policy.default).parse(f)
+        return parse_eml_bytes(f.read())
 
+
+def parse_eml_bytes(data: bytes) -> ParsedEmail:
+    msg = BytesParser(policy=policy.default).parsebytes(data)
+    return _build_parsed_email(msg)
+
+
+def _build_parsed_email(msg: EmailMessage) -> ParsedEmail:
     from_display, from_addr = parseaddr(msg.get("From", ""))
     _, reply_to_addr = parseaddr(msg.get("Reply-To", ""))
     to_addrs = [addr for _, addr in getaddresses(msg.get_all("To", []))]

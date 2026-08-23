@@ -1,9 +1,11 @@
-Phishing Email Analyzer
+# Phishing Email Analyzer
+
 A tool I built to analyze raw `.eml` email files and look for common phishing indicators. It has both a CLI and a web interface, and gives the email a risk score based on the findings it detects.
 
 The idea was to automate some of the checks a SOC analyst would normally do manually when someone reports a suspicious email.
 
-Why I Built This
+## Why I Built This
+
 When analyzing a suspicious email, there are a lot of different things to check. You might look at the sender, SPF/DKIM/DMARC results, links, attachments, Reply-To addresses, and the domains being used.
 
 I wanted to put those checks into one tool that could analyze an email in a few seconds and, more importantly, explain why it was considered suspicious.
@@ -16,7 +18,8 @@ The final verdict is one of:
 * `SUSPICIOUS`
 * `LIKELY PHISHING`
 
-Example
+## Example
+
 For example, running the tool against a fake phishing email gives:
 
 ```text
@@ -41,8 +44,10 @@ HIGH      lookalike_domain
 
 The important part is that it doesn't just say "this is phishing." It shows the specific reasons that contributed to the score.
 
-What It Checks
-Email Headers
+## What It Checks
+
+### Email Headers
+
 The analyzer checks:
 
 * SPF, DKIM and DMARC results
@@ -58,7 +63,8 @@ PayPal Support <alerts@totally-not-paypal.com>
 
 The display name says PayPal, but the actual email address doesn't match.
 
-Links
+### Links
+
 The tool checks for:
 
 * URL shorteners such as `bit.ly`
@@ -68,7 +74,8 @@ The tool checks for:
 
 The last one was one of the more interesting parts of the project.
 
-Attachments
+### Attachments
+
 It also checks for potentially dangerous attachments, including:
 
 * `.exe`
@@ -81,7 +88,8 @@ It also checks for potentially dangerous attachments, including:
 
 A file called `invoice.pdf.exe` is a good example because the first extension can make the file look harmless at first glance.
 
-Detecting Lookalike Domains
+## Detecting Lookalike Domains
+
 One of the things I wanted the analyzer to catch was domains that are designed to look like legitimate brands.
 
 A basic check could just search for the word `"paypal"` in a domain. That would catch something like:
@@ -117,7 +125,8 @@ I fixed this by making the domain check look at the sender headers as well as UR
 
 That was a good example of why testing matters. The original code technically worked, but it wasn't checking one of the most important places where a spoofed domain could appear.
 
-Domain Age Checking
+## Domain Age Checking
+
 Another feature I added was domain age checking.
 
 This one is optional because, unlike the other checks, it requires an internet connection and a live lookup.
@@ -132,7 +141,8 @@ I changed the implementation to use IANA's RDAP bootstrap information to find th
 
 This made the lookup more reliable and also taught me that you can't always assume a third-party API or service will behave the same way in every situation.
 
-Web Interface
+## Web Interface
+
 I also built a small Flask web interface around the same analysis engine.
 
 The user can paste the raw email source into the webpage and get the same findings, score and verdict as the CLI version.
@@ -153,7 +163,8 @@ I also added example buttons so the user can immediately test the analyzer with 
 
 The CLI and web interface both use the same underlying analysis code, so the results stay consistent between them.
 
-Usage
+## Usage
+
 Create the virtual environment and install the requirements:
 
 ```bash
@@ -176,7 +187,8 @@ python -m phishing_analyzer path/to/email.eml --json
 
 The project also includes two fake sample emails in `samples/`: one phishing example and one benign example.
 
-Testing
+## Testing
+
 I used `pytest` to test the different parts of the analyzer.
 
 ```bash
@@ -188,7 +200,7 @@ There are 29 tests covering the individual checks, scoring system, and the sampl
 
 The domain-age tests use a fake lookup function instead of making real internet requests. This keeps the tests fast and means the test suite doesn't depend on an internet connection.
 
-Project Structure
+## Project Structure
 
 ```text
 phishing_analyzer/
@@ -205,7 +217,8 @@ phishing_analyzer/
   cli.py             # Command-line interface
 ```
 
-Possible Improvements
+## Possible Improvements
+
 There are a few things I would add if I continued developing it:
 
 * Test it against a real phishing email dataset instead of mainly synthetic samples
@@ -213,7 +226,8 @@ There are a few things I would add if I continued developing it:
 * Add detection for Unicode homoglyphs, such as using Cyrillic characters that look like Latin characters
 * Improve the scoring system using results from a larger dataset
 
-What I Took From This Project
+## What I Took From This Project
+
 The biggest thing I took from this project was learning how to turn a bunch of individual security checks into one tool that actually gives useful results.
 
 I also liked the troubleshooting side of it. The lookalike domain check originally worked for URLs but missed the sender's domain, and the first RDAP implementation didn't work reliably against real domains. Both issues were found through testing and then fixed.

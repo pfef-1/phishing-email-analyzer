@@ -53,7 +53,7 @@ def build_benign_sample() -> EmailMessage:
     msg = EmailMessage()
     msg["Subject"] = "[phishing-email-analyzer] New issue opened"
     msg["From"] = '"GitHub" <notifications@github.com>'
-    msg["To"] = "pfefferlet@gmail.com"
+    msg["To"] = "you@example.com"
     msg["Authentication-Results"] = (
         "mx.google.com; spf=pass smtp.mailfrom=github.com; "
         "dkim=pass header.d=github.com; dmarc=pass"

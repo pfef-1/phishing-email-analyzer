@@ -1,6 +1,6 @@
 Subject: [phishing-email-analyzer] New issue opened
 From: "GitHub" <notifications@github.com>
-To: pfefferlet@gmail.com
+To: you@example.com
 Authentication-Results: mx.google.com; spf=pass smtp.mailfrom=github.com;
  dkim=pass header.d=github.com; dmarc=pass
 Received:

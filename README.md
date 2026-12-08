@@ -1,8 +1,25 @@
 # Phishing Email Analyzer
 
-A tool I built to analyze raw `.eml` email files and look for common phishing indicators. It has both a CLI and a web interface, and gives the email a risk score based on the findings it detects.
+A Python tool that reads a raw `.eml` email and does the first round of checks a SOC analyst would do when someone reports a suspicious email. It gives the email a risk score and lists every reason behind it. Runs as a CLI or a small Flask web app.
 
-The idea was to automate some of the checks a SOC analyst would normally do manually when someone reports a suspicious email.
+## What It Found
+
+Run against the fake phishing email in `samples/`, it scored **100/100, LIKELY PHISHING**, with **12 findings** (1 critical, 7 high, 4 medium). The main catches:
+
+| What it caught | Why it matters |
+|---|---|
+| Attachment `invoice.pdf.exe` | A program dressed up as a PDF (double extension) |
+| Sender domain `paypa1-secure.com` | One character off from `paypal.com`. Caught with an edit-distance check, not a simple keyword search |
+| Link text shows a PayPal URL but goes to `203.0.113.5` | The real destination is a raw IP address, hidden behind fake link text |
+| SPF and DMARC both failed | The sending server isn't allowed to send for that domain |
+| Replies go to `mail-secure.ru` | Reply-To doesn't match the sender, so answers go to the attacker |
+| `bit.ly` link, display name "PayPal Support", no `Received` headers | Hidden destination, brand impersonation, and a header trail that looks forged or stripped |
+
+Run against a real GitHub notification email, it scored **0/100, LIKELY BENIGN** with no findings, so it isn't just flagging everything.
+
+Testing also caught a gap in my own code: the lookalike check first only looked at links, so it completely missed the spoofed domain in the `From` header. That's fixed now (details [below](#detecting-lookalike-domains)). All **29 tests pass**.
+
+![Web interface showing a phishing result](docs/screenshots/webapp-phishing-result.png)
 
 ## Why I Built This
 
@@ -18,28 +35,29 @@ The final verdict is one of:
 * `SUSPICIOUS`
 * `LIKELY PHISHING`
 
-## Example
+## Example Output
 
-For example, running the tool against a fake phishing email gives:
+A shortened version of the CLI output for the phishing sample:
 
 ```text
 Subject: Urgent: Your account has been limited
 From: PayPal Support <alerts@paypa1-secure.com>
-Reply-To: recovery-team@mail-secure.ru>
+Reply-To: recovery-team@mail-secure.ru
 
-Risk score: 100/100 — LIKELY PHISHING
+Risk score: 100/100  LIKELY PHISHING
 
-CRITICAL  dangerous_attachment
-"invoice.pdf.exe" is a high-risk executable
-
-HIGH      auth_results
-SPF check failed
-
-HIGH      reply_to_mismatch
-Reply-To domain differs from the From domain
-
-HIGH      lookalike_domain
-"paypa1-secure.com" looks like a possible spoof of "paypal.com"
+CRITICAL  dangerous_attachment  "invoice.pdf.exe" is a high-risk executable/script type (.exe)
+HIGH      auth_results          SPF check failed (fail)
+HIGH      auth_results          DMARC check failed (fail)
+HIGH      reply_to_mismatch     Reply-To domain (mail-secure.ru) differs from From domain (paypa1-secure.com)
+HIGH      ip_literal_url        Link points directly to an IP address instead of a domain name
+HIGH      lookalike_domain      "paypa1-secure.com" is a likely typosquat of "paypal.com"
+HIGH      anchor_text_mismatch  Link text shows a PayPal URL but actually points to "203.0.113.5"
+HIGH      double_extension      "invoice.pdf.exe" uses a double extension to disguise its real type
+MEDIUM    auth_results          DKIM not evaluated (none)
+MEDIUM    display_name_spoofing Display name references "paypal" but sending domain is "paypa1-secure.com"
+MEDIUM    received_chain        No Received headers present
+MEDIUM    url_shortener         Link uses a URL shortener (bit.ly), true destination is hidden
 ```
 
 The important part is that it doesn't just say "this is phishing." It shows the specific reasons that contributed to the score.
@@ -160,6 +178,10 @@ http://localhost:5050
 ```
 
 I also added example buttons so the user can immediately test the analyzer with a fake phishing email or a benign email without having to find their own `.eml` file.
+
+| Empty | Benign result |
+|---|---|
+| ![Empty web interface](docs/screenshots/webapp-empty.png) | ![Benign result](docs/screenshots/webapp-benign-result.png) |
 
 The CLI and web interface both use the same underlying analysis code, so the results stay consistent between them.
 
